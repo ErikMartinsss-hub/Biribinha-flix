@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Play, Search, Star, MonitorPlay, Film, Tv, X, ChevronRight, Clock, Sparkles, ChevronLeft, Info, TrendingUp, Award, Flame, Eye, Radio, Zap } from 'lucide-react'
+import { Play, Search, Star, MonitorPlay, Film, Tv, X, ChevronRight, Clock, Sparkles, ChevronLeft, Info, TrendingUp, Award, Flame, Eye, Radio, Zap, Drama } from 'lucide-react'
 import tmdbApi from './api/tmdb'
 import Details from './pages/Details'
 import PlayerPage from './pages/Player'
@@ -34,6 +34,7 @@ interface RowData {
 }
 
 const CATEGORIES = [
+  { id: 'doramas', label: 'Doramas', icon: Drama, type: 'tv', prefix: 'DORAMAS' },
   { id: 'animes', label: 'Animes', icon: MonitorPlay, type: 'tv', prefix: 'ANIMES' },
   { id: 'filmes', label: 'Filmes', icon: Film, type: 'movie', prefix: 'FILMES' },
   { id: 'series', label: 'Séries', icon: Tv, type: 'tv', prefix: 'SÉRIES' },
@@ -48,7 +49,18 @@ const ROWS_CONFIG = [
   { title: 'LANÇAMENTOS', icon: Sparkles },
 ]
 
-const CATEGORY_ROWS: Record<string, { params: Record<string, string> }[]> = {
+const DORAMA_BASE: Record<string, string> = {
+  with_origin_country: 'KR',
+  without_genres: '10764',
+}
+
+const CATEGORY_ROWS: Record<string, { params: Record<string, string>; title?: string }[]> = {
+  doramas: [
+    { title: 'EM ALTA', params: { ...DORAMA_BASE, with_genres: '18', sort_by: 'popularity.desc' } },
+    { title: 'MELHORES AVALIADOS', params: { ...DORAMA_BASE, with_genres: '18', sort_by: 'vote_average.desc', 'vote_count.gte': '100' } },
+    { title: 'SUSPENSE', params: { ...DORAMA_BASE, with_genres: '9648,80', sort_by: 'popularity.desc', 'vote_count.gte': '30' } },
+    { title: 'LANÇAMENTOS', params: { ...DORAMA_BASE, with_genres: '18', sort_by: 'first_air_date.desc', 'first_air_date.gte': '2025-01-01', 'vote_count.gte': '10' } },
+  ],
   animes: [
     { params: { with_genres: '16', sort_by: 'popularity.desc' } },
     { params: { with_genres: '16', sort_by: 'vote_average.desc', 'vote_count.gte': '200' } },
@@ -102,7 +114,7 @@ export default function App() {
   const [searchFilter, setSearchFilter] = useState<'all' | 'canais' | 'filmes-series'>('all')
   const [featuredIndex, setFeaturedIndex] = useState(0)
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const heroData = rows.slice(4, 7).flatMap(r => r.data).filter((_, i) => i < 5) || []
+  const heroData = rows.filter(r => r.categoryId === 'filmes').slice(0, 3).flatMap(r => r.data).filter((_, i) => i < 5)
   const displayedRows = activeCategory === 'all' ? rows : rows.filter(r => r.categoryId === activeCategory)
 
   // Load history
@@ -135,7 +147,7 @@ export default function App() {
           results.forEach((res: any, i: number) => {
             allRows.push({
               categoryId: cat.id,
-              title: `${cat.prefix} • ${ROWS_CONFIG[i].title}`,
+              title: `${cat.prefix} • ${(catRows[i] as any)?.title ?? ROWS_CONFIG[i].title}`,
               data: res.data.results.slice(0, 20),
             })
           })
@@ -397,8 +409,10 @@ export default function App() {
   }
 
   // --- Row Component ---
-  const Row = ({ title, data }: RowData) => {
+  const Row = ({ title, data, categoryId }: RowData) => {
     const scrollRef = useRef<HTMLDivElement>(null)
+    const isDorama = categoryId === 'doramas'
+    const accent = isDorama ? '#F472B6' : '#00A8E1'
 
     const scroll = (dir: 'left' | 'right') => {
       if (!scrollRef.current) return
@@ -411,8 +425,13 @@ export default function App() {
     return (
       <div className="mb-8 md:mb-10">
         <div className="flex items-center gap-2 mb-4 px-4 md:px-10">
-          <span className="text-[#00A8E1] font-black text-xs md:text-sm">|</span>
+          <span className="font-black text-xs md:text-sm" style={{ color: accent }}>|</span>
           <h2 className="text-white font-black text-xs md:text-sm tracking-wider">{title}</h2>
+          {isDorama && (
+            <span className="ml-1 px-1.5 py-0.5 rounded bg-[#F472B6]/15 border border-[#F472B6]/30 text-[#F9A8D4] font-black text-[8px] md:text-[9px] tracking-widest">
+              DESTAQUE
+            </span>
+          )}
         </div>
 
         <div className="relative group">
@@ -433,7 +452,11 @@ export default function App() {
             {data.map(item => (
               <div key={item.id} className="flex-shrink-0 group/card cursor-pointer w-[120px] md:w-[150px]">
                 <div
-                  className="relative aspect-[2/3] rounded-lg md:rounded-xl overflow-hidden bg-[#1a242f] transition-all duration-300 group-hover/card:scale-105 group-hover/card:shadow-xl group-hover/card:shadow-[#00A8E1]/15 border border-transparent hover:border-[#00A8E1]/30"
+                  className={`relative aspect-[2/3] rounded-lg md:rounded-xl overflow-hidden bg-[#1a242f] transition-all duration-300 group-hover/card:scale-105 group-hover/card:shadow-xl border border-transparent ${
+                    isDorama
+                      ? 'group-hover/card:shadow-[#F472B6]/20 hover:border-[#F472B6]/40'
+                      : 'group-hover/card:shadow-[#00A8E1]/15 hover:border-[#00A8E1]/30'
+                  }`}
                   onClick={() => handleItemClick(item)}
                 >
                   {(item as any).media_type === 'canal' ? (
@@ -583,8 +606,12 @@ export default function App() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`px-3 py-1.5 font-bold text-sm transition-colors rounded ${
                   activeCategory === cat.id
-                    ? 'text-white bg-[#1a242f]'
-                    : 'text-[#8197a4] hover:text-white'
+                    ? cat.id === 'doramas'
+                      ? 'text-white bg-[#F472B6]/20 ring-1 ring-[#F472B6]/40'
+                      : 'text-white bg-[#1a242f]'
+                    : cat.id === 'doramas'
+                      ? 'text-[#F9A8D4] hover:text-white'
+                      : 'text-[#8197a4] hover:text-white'
                 }`}
               >
                 {cat.label}
@@ -617,7 +644,7 @@ export default function App() {
                 <MonitorPlay size={16} />
               </button>
               {CATEGORIES.map(cat => (
-                <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={`p-2 ${activeCategory === cat.id ? 'text-white' : 'text-[#8197a4]'}`}>
+                <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={`p-2 ${activeCategory === cat.id ? (cat.id === 'doramas' ? 'text-[#F472B6]' : 'text-white') : (cat.id === 'doramas' ? 'text-[#F472B6]/70' : 'text-[#8197a4]')}`}>
                   <cat.icon size={16} />
                 </button>
               ))}
@@ -964,6 +991,8 @@ export default function App() {
             BIRIBINHA<span className="text-[#00A8E1] ml-1">FLIX</span>
           </h3>
           <div className="flex items-center justify-center gap-6 mb-6 text-[#5a6a78] text-xs">
+            <span className="text-[#F472B6]">Doramas</span>
+            <span className="text-[#3a4a58]">•</span>
             <span>Animes</span>
             <span className="text-[#3a4a58]">•</span>
             <span>Filmes</span>
