@@ -62,88 +62,104 @@ export default function Details({ itemId, categoryType, onBack, onPlay }: Detail
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0f171e] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#00A8E1] border-t-transparent rounded-full animate-spin" />
+      <div className="cine-grain flex min-h-screen items-center justify-center bg-cine-bg">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-cine-gold border-t-transparent" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0f171e] text-white">
-      {/* BACK BUTTON */}
-      <div className="sticky top-0 z-40 bg-[#0f171e]/95 backdrop-blur-md border-b border-[#1a242f]/50">
-        <div className="max-w-[1600px] mx-auto px-6 py-4 flex items-center gap-4">
-          <button type="button" onClick={onBack} className="p-2 hover:bg-[#1a242f] rounded-lg transition-colors">
-            <ArrowLeft size={20} />
+    <div className="cine-grain min-h-screen bg-cine-bg text-cine-cream">
+      {/* TOP BAR */}
+      <div className="sticky top-0 z-40 border-b border-cine-line/80 bg-cine-bg/85 backdrop-blur-xl">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-cine-gold/50 to-transparent" />
+        <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-4 md:px-8">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Voltar"
+            className="border border-cine-line p-2 text-cine-muted transition-colors hover:border-cine-gold/50 hover:text-cine-cream"
+          >
+            <ArrowLeft size={18} />
           </button>
-          <h1 className="text-sm font-black tracking-wider truncate">
-            {title}
-          </h1>
+          <p className="truncate text-[10px] font-semibold uppercase tracking-[0.3em] text-cine-muted">{title}</p>
         </div>
       </div>
 
       {/* HERO */}
-      <div className="relative h-[40vh] md:h-[55vh] w-full overflow-hidden">
+      <div className="relative h-[52svh] w-full overflow-hidden bg-black md:h-[64vh]">
         {data?.backdrop_path && (
-          <img src={tmdbImg(data.backdrop_path, 'original')} alt="" className="w-full h-full object-cover" />
+          <img src={tmdbImg(data.backdrop_path, 'original')} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f171e] via-[#0f171e]/80 to-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 px-6 md:px-10 pb-6">
-          <div className="flex items-end gap-5">
+        <div className="absolute inset-0 bg-gradient-to-t from-cine-bg via-cine-bg/60 to-transparent" />
+        <div className="cine-vignette absolute inset-0" />
+        <div className="absolute inset-x-0 bottom-0">
+          <div className="mx-auto flex max-w-[1600px] items-end gap-6 px-4 pb-8 md:px-10 md:pb-12">
             {data?.poster_path && (
               <img
                 src={tmdbImg(data.poster_path)}
                 alt=""
-                className="w-24 md:w-32 rounded-xl shadow-2xl border-2 border-[#00A8E1]/30 hidden sm:block"
+                className="hidden w-28 border border-cine-gold/30 shadow-2xl shadow-black sm:block md:w-40"
               />
             )}
-            <div className="flex-1">
-              <h2 className="text-2xl md:text-4xl font-black mb-2">{title}</h2>
-              <div className="flex flex-wrap items-center gap-3 text-xs md:text-sm text-[#8197a4] mb-4">
-                {year && <span className="flex items-center gap-1"><Calendar size={12} />{year}</span>}
-                {rating && <span className="flex items-center gap-1 text-yellow-500"><Star size={12} fill="currentColor" />{rating}</span>}
-                {isSeries && <span className="flex items-center gap-1"><Tv size={12} />{seasons} temporada{seasons > 1 ? 's' : ''}</span>}
-                {genres.length > 0 && <span className="flex items-center gap-1"><MonitorPlay size={12} />{genres.join(', ')}</span>}
+            <div className="min-w-0 flex-1">
+              <div className="mb-3 flex items-center gap-3">
+                <span className="h-px w-8 bg-cine-gold" />
+                <span className="text-[9px] font-semibold uppercase tracking-[0.45em] text-cine-gold">
+                  {isSeries ? 'Série' : 'Filme'}
+                </span>
+              </div>
+              <h2 className="mb-4 font-display text-3xl leading-[1.02] text-cine-cream drop-shadow-[0_8px_30px_rgba(0,0,0,0.8)] md:text-6xl">
+                {title}
+              </h2>
+              <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] font-medium uppercase tracking-[0.2em] text-cine-muted md:text-xs">
+                {year && <span className="flex items-center gap-1.5"><Calendar size={12} />{year}</span>}
+                {rating && <span className="flex items-center gap-1.5 text-cine-gold-soft"><Star size={12} fill="currentColor" />{rating}</span>}
+                {isSeries && <span className="flex items-center gap-1.5"><Tv size={12} />{seasons} temporada{seasons > 1 ? 's' : ''}</span>}
+                {genres.length > 0 && <span className="flex items-center gap-1.5"><MonitorPlay size={12} />{genres.join(' · ')}</span>}
               </div>
               <button
                 type="button"
                 onClick={() => onPlay({ id: itemId, type: isSeries ? 'serie' : 'filme', title, season: selectedSeason, episode: episodes[0]?.episode_number || 1 })}
-                className="flex items-center gap-2 bg-[#00A8E1] hover:bg-[#00adee] text-white font-bold px-6 py-3 rounded-lg transition-all shadow-lg shadow-[#00A8E1]/30 text-sm"
+                className="flex items-center gap-2 bg-cine-gold px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-cine-gold-soft md:px-8 md:text-xs"
               >
-                <Play fill="white" size={18} /> {isSeries ? 'ASSISTIR AGORA' : 'ASSISTIR FILME'}
+                <Play fill="currentColor" size={16} /> {isSeries ? 'Assistir agora' : 'Assistir filme'}
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto px-6 md:px-10 py-8">
+      <div className="mx-auto max-w-[1600px] px-4 py-10 md:px-10 md:py-14">
         {/* SYNOPSIS */}
         {data?.overview && (
-          <section className="mb-10">
-            <h3 className="text-[#00A8E1] font-black text-xs tracking-widest mb-3">SINOPSE</h3>
-            <p className="text-[#8197a4] text-sm leading-relaxed max-w-3xl">{data.overview}</p>
+          <section className="mb-12 max-w-4xl">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="h-px w-6 bg-cine-gold/70" />
+              <h3 className="text-[9px] font-semibold uppercase tracking-[0.4em] text-cine-gold">Sinopse</h3>
+            </div>
+            <p className="text-sm leading-relaxed text-cine-muted md:text-base">{data.overview}</p>
           </section>
         )}
 
         {/* SEASONS & EPISODES (for series) */}
         {isSeries && (
           <section>
-            <div className="flex items-center gap-3 mb-6">
-              <Tv size={16} className="text-[#00A8E1]" />
-              <h3 className="text-[#00A8E1] font-black text-xs tracking-widest">TEMPORADAS</h3>
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-px w-6 bg-cine-gold/70" />
+              <h3 className="text-[9px] font-semibold uppercase tracking-[0.4em] text-cine-gold">Temporadas</h3>
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="mb-8 flex flex-wrap gap-2">
               {Array.from({ length: seasons }, (_, i) => i + 1).map(num => (
                 <button
                   type="button"
                   key={num}
                   onClick={() => loadEpisodes(num)}
-                  className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                  className={`border px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${
                     selectedSeason === num
-                      ? 'bg-[#00A8E1] text-white shadow-lg shadow-[#00A8E1]/20'
-                      : 'bg-[#1a242f] text-[#8197a4] hover:text-white hover:bg-[#2a3a48] border border-[#1a242f]'
+                      ? 'border-cine-gold bg-cine-gold text-black'
+                      : 'border-cine-line text-cine-muted hover:border-cine-gold/40 hover:text-cine-cream'
                   }`}
                 >
                   T{num}
@@ -151,51 +167,53 @@ export default function Details({ itemId, categoryType, onBack, onPlay }: Detail
               ))}
             </div>
 
-            <div className="flex items-center gap-3 mb-6">
-              <MonitorPlay size={16} className="text-[#00A8E1]" />
-              <h3 className="text-[#00A8E1] font-black text-xs tracking-widest">
-                EPISÓDIOS • TEMPORADA {selectedSeason}
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-px w-6 bg-cine-gold/70" />
+              <h3 className="text-[9px] font-semibold uppercase tracking-[0.4em] text-cine-gold">
+                Episódios · Temporada {selectedSeason}
               </h3>
             </div>
 
             {loadingEpisodes ? (
               <div className="flex items-center justify-center py-10">
-                <div className="w-8 h-8 border-3 border-[#00A8E1] border-t-transparent rounded-full animate-spin" />
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-cine-gold border-t-transparent" />
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {episodes.length === 0 && (
-                  <p className="text-[#5a6a78] text-sm col-span-full">Nenhum episódio encontrado.</p>
+                  <p className="col-span-full text-sm text-cine-dim">Nenhum episódio encontrado.</p>
                 )}
                 {episodes.map(ep => (
                   <button
                     type="button"
                     key={ep.id}
                     onClick={() => onPlay({ id: itemId, type: 'serie', title, season: selectedSeason, episode: ep.episode_number })}
-                    className="flex items-start gap-4 bg-[#1a242f]/50 hover:bg-[#1a242f] border border-[#1a242f]/50 hover:border-[#00A8E1]/30 rounded-xl p-3 transition-all group text-left"
+                    className="group flex items-start gap-4 border border-white/[0.06] bg-cine-surface p-3 text-left transition-colors hover:border-cine-gold/50 hover:bg-cine-elevated"
                   >
-                    <div className="relative w-28 flex-shrink-0 aspect-video rounded-lg overflow-hidden bg-[#1a242f]">
+                    <div className="relative aspect-video w-28 flex-shrink-0 overflow-hidden bg-cine-elevated">
                       {(ep.still_path || data?.backdrop_path) && (
                         <img
                           src={tmdbImg(ep.still_path || data?.backdrop_path, 'w300')}
                           alt=""
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                       )}
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Play fill="white" size={20} className="text-[#00A8E1]" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 transition-opacity group-hover:opacity-100">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-cine-gold text-black">
+                          <Play fill="currentColor" size={15} />
+                        </div>
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[#00A8E1] font-black text-xs mb-1">EP {ep.episode_number}</p>
-                      <p className="text-white font-bold text-sm truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.25em] text-cine-gold">Ep {ep.episode_number}</p>
+                      <p className="truncate text-sm font-medium text-cine-cream">
                         {ep.name || `Episódio ${ep.episode_number}`}
                       </p>
                       {ep.overview && (
-                        <p className="text-[#5a6a78] text-xs mt-1 line-clamp-2">{ep.overview}</p>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-cine-dim">{ep.overview}</p>
                       )}
                     </div>
-                    <ChevronRight size={16} className="text-[#4a5a68] group-hover:text-[#00A8E1] transition-colors mt-2 flex-shrink-0" />
+                    <ChevronRight size={16} className="mt-2 flex-shrink-0 text-cine-dim transition-colors group-hover:text-cine-gold" />
                   </button>
                 ))}
               </div>
@@ -209,9 +227,9 @@ export default function Details({ itemId, categoryType, onBack, onPlay }: Detail
             <button
               type="button"
               onClick={() => onPlay({ id: itemId, type: 'filme', title })}
-              className="flex items-center gap-3 bg-[#00A8E1] hover:bg-[#00adee] text-white font-bold px-10 py-4 rounded-xl transition-all shadow-xl shadow-[#00A8E1]/30 text-lg"
+              className="flex items-center gap-3 bg-cine-gold px-10 py-4 text-xs font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-cine-gold-soft md:text-sm"
             >
-              <Play fill="white" size={24} /> ASSISTIR FILME
+              <Play fill="currentColor" size={20} /> Assistir filme
             </button>
           </section>
         )}

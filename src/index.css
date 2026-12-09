@@ -1,19 +1,84 @@
 @import "tailwindcss";
 
 @theme {
-  --color-prime-bg: #0f171e;
-  --color-prime-surface: #1a242f;
-  --color-prime-accent: #00A8E1;
-  --color-prime-accent-hover: #00adee;
-  --color-prime-muted: #8197a4;
-  --color-prime-blue-light: #79b8f3;
+  --color-cine-bg: #08080a;
+  --color-cine-surface: #111113;
+  --color-cine-elevated: #17171a;
+  --color-cine-line: #2a2721;
+  --color-cine-cream: #f3eee3;
+  --color-cine-muted: #a39c8f;
+  --color-cine-dim: #8b8478;
+  --color-cine-gold: #c8a35c;
+  --color-cine-gold-soft: #e3c98f;
+  --color-cine-gold-deep: #8a6c34;
+  --color-cine-rose: #e0b0a3;
+  --color-cine-live: #e5484d;
+  --font-display: "Playfair Display", "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background-color: #0f171e;
-  color: white;
+  background-color: #08080a;
+  color: #f3eee3;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #c8a35c;
+  color: #08080a;
+}
+
+/* Grão de filme: camada fixa e discreta sobre a página */
+.cine-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Vinheta de sala de cinema */
+.cine-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@keyframes cine-kenburns {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.cine-kenburns {
+  animation: cine-kenburns 9s ease-out both;
+}
+
+@keyframes cine-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cine-rise {
+  animation: cine-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -32,6 +97,16 @@ body {
   background: transparent;
 }
 .row-scroll::-webkit-scrollbar-thumb {
-  background: #1a242f;
+  background: #2a2721;
   border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cine-kenburns,
+  .cine-rise {
+    animation: none !important;
+  }
 }
