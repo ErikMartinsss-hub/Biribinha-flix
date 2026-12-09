@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, MonitorPlay, ChevronDown, ChevronUp, Play, Signal, Radio } from 'lucide-react'
 import tmdbApi from '../api/tmdb'
-import { getStreamUrl } from '../api/superflix'
+import { getStreamUrl } from '../api/myembed'
 import { getChannelUrl } from '../data/channels'
 import type { EventData, EmbedData } from '../api/reidosembeds'
 
 interface PlayerProps {
-  id: number
+  id: number | string
   type: 'filme' | 'serie' | 'canal' | 'evento'
   title: string
   season?: number

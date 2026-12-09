@@ -29,7 +29,7 @@
 | Build | Vite 6 |
 | Deploy | Vercel (auto-deploy via GitHub) |
 | API de conteúdo | [TMDB](https://www.themoviedb.org/) |
-| API de streams | Superflix API |
+| API de streams | [MyEmbed](https://myembed.biz) (iframe) |
 | Canais | Reios Embeds |
 
 ### Rodar localmente
@@ -67,7 +67,7 @@ Escaneie o QR Code com o app **Expo Go** ou pressione `w` para abrir no navegado
 | Framework | React Native (Expo SDK 54) |
 | Navegação | @react-navigation (stack) |
 | Player | react-native-webview |
-| API de conteúdo | TMDB + Superflix API |
+| API de conteúdo | TMDB + MyEmbed |
 
 ##  Roadmap
 
@@ -81,7 +81,7 @@ Escaneie o QR Code com o app **Expo Go** ou pressione `w` para abrir no navegado
 ##  APIs utilizadas
 
 - **[TMDB](https://www.themoviedb.org/)** — catálogo de filmes, séries, capas e metadados
-- **[Superflix API](https://superflixapi.best)** — streams de filmes e séries
+- **[MyEmbed](https://myembed.biz)** – streams de filmes e séries (iframe)
 - **[Reios Embeds](https://reidosembeds.com)** — canais ao vivo e eventos
 
 ## 📄 Licença
